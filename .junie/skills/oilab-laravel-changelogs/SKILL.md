@@ -7,7 +7,8 @@ the same pull request as the work it describes, reviewed with it, and deployed
 with it.
 
 **Use this skill whenever a bug has just been fixed, a behaviour corrected or a
-feature improved — right after committing the work, before the task is done.**
+feature improved — before committing the work, so the entry goes into the same
+commit.**
 Also use it when asked to publish, update, check or reformat an entry.
 
 ## Core Concepts
@@ -39,45 +40,53 @@ journal nobody opens.
 ### One entry per subject, not per commit
 
 This is the rule that decides how the journal reads. **An entry is a subject,
-and it names every commit that moved it** — three commits fixing one thing are
-one entry with three hashes in its frontmatter.
+and every commit that moved it touches it** — three commits fixing one thing
+are one entry, edited by each of the three.
 
-Before writing, look at what is already in the directory and at what you just
-committed, and ask: *is there an entry this belongs inside?*
+Before writing, look at what is already in the directory and at what you are
+about to commit, and ask: *is there an entry this belongs inside?*
 
 - **Same subject, same day → one entry.** A screen reworked in five commits
   over an afternoon is one entry listing five changes, not five entries the
   reader has to reassemble.
 - **Same subject, a follow-up the next day → the existing entry**, as long as
-  it has not been published long enough to have been read. Add the hash to
-  `commits:` and the change to the list; leave `date:` (and therefore the file
-  name) on the day the work started.
+  it has not been published long enough to have been read. Add the change to
+  the list and commit the entry with the follow-up; leave `date:` (and
+  therefore the file name) on the day the work started.
 - **Same day, different subjects → different entries.** A day is not a subject.
-- **One commit that is genuinely two subjects → two entries**, each naming the
-  same hash. A hash may appear in more than one entry; that is not a problem.
+- **One commit that is genuinely two subjects → two entries**, both in that
+  commit. A commit may carry more than one entry; that is not a problem.
 
 What makes two commits the same subject: a reader coming back in three months
 would look them up with the same question.
 
 ## The order of operations
 
-The commit hash has to exist before the entry can name it, so:
+The entry is written **before** the commit and travels **in the same commit**
+as the work it describes: one commit, reviewed, deployed and reverted as a
+whole, with no second `change-log:` commit trailing behind it.
 
 1. Finish the work and run its tests.
-2. **Commit the fix.** Ordinary message, ordinary review.
+2. **Check first whether an existing entry already covers this subject** — if
+   one does, add the change to its list instead of opening a new entry.
 3. `php artisan change-log:make "What broke, in one sentence" --type=fix`
-   — with no `--commit`, it fills in HEAD, which is the commit just made.
-   `--type=improvement` for something that got better rather than something
+   — `--type=improvement` for something that got better rather than something
    repaired, and `--tag=<subject> --tag=<part>` to file it (they are lowercased
-   for you). **Check first whether an existing entry already covers this
-   subject** — if one does, add the hash to its `commits:` instead of running
-   this.
+   for you). With no `--commit`, it names no commit: the one being prepared has
+   no hash yet, and an entry cannot name the commit that contains it.
 4. Write the entry (below).
 5. `php artisan change-log:check` — it must pass.
-6. **Commit the entry on its own**, message `change-log: <the title>`.
+6. **Stage the entry with the work and commit both together**, with the
+   ordinary message of the work.
 
-Never `--amend` the fix to fold the entry in: the hash in the frontmatter would
-then name a commit that no longer exists.
+The commits of a subject are the ones that touched its entry:
+`git log --format='%h %s' -- <entry file>` lists them. `commits:` is only for
+the commits that moved the subject **without** carrying the entry — work
+committed before the entry existed, say — named with `--commit=<hash>`.
+
+Forgot the entry? Fold it into the commit with `git commit --amend` as long as
+the commit has not been pushed; once pushed, commit the entry on its own and
+name the work's hash in `commits:`.
 
 ## What goes in the file
 
@@ -89,8 +98,7 @@ type: fix
 tags:
     - console
     - printing
-commits:
-    - 9a9ab33
+commits: []
 ---
 
 One paragraph of 30 to 75 words: what the person in front of the screen saw,
@@ -108,8 +116,8 @@ them.
 Rules `change-log:check` enforces, so there is no arguing with them:
 
 - File name `YYYY-MM-DD-slug.md`, lowercase, the date matching `date:`.
-- `title`, `date`, `type` (`fix` or `improvement`), `tags` and `commits` (short
-  hashes) all present.
+- `title`, `date`, `type` (`fix` or `improvement`) and `tags` present;
+  `commits`, when it names any, a list of hashes of 7 to 40 hex characters.
 - Between one and `entries.max_tags` tags, each lowercase and hyphenated
   (accents allowed — a journal names its subjects in its own language).
 - The opening paragraph is within `entries.summary_words` — **30 to 75 words**
@@ -166,7 +174,7 @@ the configuration: `path()`, `componentsPath()`, `pagesPath()`,
 
 ```bash
 php artisan change-log:install                    # config, directory, React screen
-php artisan change-log:make "What broke"          # open an entry, HEAD already in it
+php artisan change-log:make "What broke"          # open an entry, frontmatter filled in
     --type=fix|improvement --tag=<subject> --commit=<hash> --date=YYYY-MM-DD --force
 php artisan change-log:check                      # hold every entry to the format
 php artisan vendor:publish --tag=oi-laravel-changelogs-config

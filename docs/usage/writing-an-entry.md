@@ -36,10 +36,12 @@ would look them up with the same question.
 
 ## The order of operations
 
-The commit hash has to exist before the entry can name it.
+The entry is written before the commit and travels in the same commit as the
+work: one commit, reviewed, deployed and reverted as a whole.
 
 1. Finish the work and run its tests.
-2. **Commit the fix.** Ordinary message, ordinary review.
+2. Check whether an existing entry already covers the subject; if one does, add
+   the change to its list instead of opening a new one.
 3. Open the entry:
 
    ```bash
@@ -48,15 +50,15 @@ The commit hash has to exist before the entry can name it.
        --tag=console --tag=teams
    ```
 
-   With no `--commit`, it fills in HEAD — the commit you just made. Check first
-   whether an existing entry already covers the subject; if one does, add the
-   hash to its `commits:` instead of running this.
+   With no `--commit`, it names no commit: the one being prepared has no hash
+   yet, and an entry cannot name the commit that contains it.
 4. Write the entry.
 5. `php artisan change-log:check` — it must pass.
-6. **Commit the entry on its own**, message `change-log: <the title>`.
+6. **Stage the entry with the work and commit both together.**
 
-Never `--amend` the fix to fold the entry in: the hash in the frontmatter would
-then name a commit that no longer exists.
+The commits of a subject are the ones that touched its entry:
+`git log --format='%h %s' -- <entry file>`. `commits:` is only for the commits
+that moved the subject without carrying the entry, named with `--commit`.
 
 ### Options
 
@@ -64,7 +66,7 @@ then name a commit that no longer exists.
 | --- | --- |
 | `--type=` | `fix` or `improvement`. There is no third case. |
 | `--tag=` | Repeatable. Lowercased for you. |
-| `--commit=` | Repeatable. Defaults to HEAD; empty when git cannot be read. |
+| `--commit=` | Repeatable. Commits of the subject that do not carry the entry; none by default. |
 | `--date=` | The day it is published. Defaults to today, and names the file. |
 | `--force` | Overwrite an entry already carrying that name. |
 

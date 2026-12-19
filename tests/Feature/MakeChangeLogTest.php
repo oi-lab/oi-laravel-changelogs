@@ -40,6 +40,13 @@ it('quotes a hash yaml would read as a number', function (string $hash) {
         ->toBe([$hash]);
 })->with(['scientific notation' => '677e661', 'digits only' => '1234567']);
 
+it('names no commit unless told to, the entry being committed with the work', function () {
+    $this->artisan('change-log:make', ['title' => 'Something broke', '--date' => '2026-09-12'])
+        ->assertSuccessful();
+
+    expect(frontmatterOf($this->path().'/2026-09-12-something-broke.md')['commits'])->toBe([]);
+});
+
 it('leaves placeholders saying what is still missing', function () {
     $this->artisan('change-log:make', ['title' => 'Something broke', '--date' => '2026-09-12'])
         ->assertSuccessful();

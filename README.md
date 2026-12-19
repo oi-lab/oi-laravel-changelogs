@@ -22,8 +22,8 @@ you install into your own application and then own outright.
 - **A screen to read them.** List on the left, entry on the right, previous and
   next walking the list; opening an entry is a fetch, so the column keeps its
   scroll and the url still follows.
-- **`change-log:make`** opens an entry with the frontmatter filled in — HEAD
-  included, because the hash exists in the terminal and not in your head.
+- **`change-log:make`** opens an entry with the frontmatter filled in, before
+  the commit that will carry it.
 - **`change-log:check`** holds every entry to the format and prints the tag
   vocabulary in use, so it belongs in your test suite.
 - **Typed all the way out.** `spatie/laravel-data` objects on the wire, so
@@ -142,8 +142,8 @@ instance.
 
 ### Write an entry
 
-The commit has to exist before the entry can name it, so: commit the fix, then
-open the entry.
+The entry is written before the commit and committed together with the work —
+one commit, not a fix followed by a `change-log:` commit.
 
 ```bash
 php artisan change-log:make "The dashboard came back blank" \
@@ -151,7 +151,8 @@ php artisan change-log:make "The dashboard came back blank" \
     --tag=console --tag=teams
 ```
 
-With no `--commit`, it fills in HEAD — the commit you just made. The file lands
+With no `--commit`, it names no commit — the one being prepared has no hash yet,
+and `git log -- <entry file>` finds it once made. The file lands
 at `resources/markdown/change-logs/2026-09-12-the-dashboard-came-back-blank.md`
 with its frontmatter written and two placeholders where the prose goes:
 
@@ -163,8 +164,7 @@ type: fix
 tags:
     - console
     - teams
-commits:
-    - 9a9ab33
+commits: []
 ---
 
 One paragraph of 30 to 75 words: what the person in front of the screen saw,
@@ -178,7 +178,8 @@ body so there is nowhere for a second copy to drift.
 ```
 
 An entry is a **subject**, not a commit: three commits fixing one thing are one
-entry with three hashes in its `commits:`.
+entry that each of them edits. `commits:` names only the commits that moved the
+subject without carrying the entry.
 
 ### Check the format
 
@@ -272,8 +273,11 @@ into the host application:
 php artisan oi:skills oilab-laravel-changelogs --project
 ```
 
-It is the skill to activate right after committing a fix — before the task is
-considered done.
+`oi:skills` comes from `oi-lab/oi-laravel-development`, which discovers the skill of
+every installed oi-lab package.
+
+It is the skill to activate before committing a fix, so the entry goes into
+the same commit.
 
 ## Testing
 

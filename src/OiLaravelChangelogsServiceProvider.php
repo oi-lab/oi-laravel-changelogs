@@ -4,7 +4,6 @@ namespace OiLab\OiLaravelChangelogs;
 
 use Illuminate\Support\ServiceProvider;
 use OiLab\OiLaravelChangelogs\Console\Commands\CheckChangeLogs;
-use OiLab\OiLaravelChangelogs\Console\Commands\InstallAiSkillCommand;
 use OiLab\OiLaravelChangelogs\Console\Commands\InstallChangeLogs;
 use OiLab\OiLaravelChangelogs\Console\Commands\MakeChangeLog;
 use OiLab\OiLaravelChangelogs\Services\ChangeLogMarkdown;
@@ -46,7 +45,6 @@ class OiLaravelChangelogsServiceProvider extends ServiceProvider
                 InstallChangeLogs::class,
                 MakeChangeLog::class,
                 CheckChangeLogs::class,
-                InstallAiSkillCommand::class,
             ]);
 
             $this->publishes([

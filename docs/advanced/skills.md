@@ -9,9 +9,9 @@ order: 3
 
 The package ships one skill, `oilab-laravel-changelogs`. It teaches an AI
 assistant the part of this documentation a rule cannot enforce: when an entry
-is owed, why one entry is one subject rather than one commit, the order of
-operations that makes the commit hash exist before the entry names it, and the
-format `change-log:check` will hold it to.
+is owed, why one entry is one subject rather than one commit, why the entry is
+written before the commit and committed with the work, and the format
+`change-log:check` will hold it to.
 
 ## Install it into a host application
 
@@ -21,14 +21,8 @@ php artisan oi:skills oilab-laravel-changelogs --project
 
 The command comes from `oi-lab/oi-laravel-development`. It writes the skill
 into `.claude/skills/` and adds the package's rules section to the host's
-`CLAUDE.md`, so the assistant knows to activate the skill right after
-committing a fix — before the task is considered done.
-
-Without that package, this one ships its own equivalent:
-
-```bash
-php artisan oi:install-ai-skill
-```
+`CLAUDE.md`, so the assistant knows to activate the skill before committing a
+fix, so the entry goes into the same commit.
 
 ## What the skill is told
 

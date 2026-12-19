@@ -5,7 +5,6 @@ namespace OiLab\OiLaravelChangelogs\Console\Commands;
 use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Str;
 use OiLab\OiLaravelChangelogs\Enums\ChangeLogType;
 use OiLab\OiLaravelChangelogs\OiLaravelChangelogs;
@@ -15,11 +14,11 @@ use Throwable;
 /**
  * Open an entry of the journal, with its frontmatter already filled in.
  *
- * The commit is the point of it. An entry is written once the fix is
- * committed, so the hash exists by then — but it exists in the terminal, not
- * in the head of whoever is writing, and a journal whose `commits` key is
- * empty half the time is a journal nobody can trace back to a diff. Left to
- * itself the command reads HEAD, which is the commit that was just made.
+ * The entry is written before the commit and committed with the work it
+ * describes, so the commit that carries it has no hash yet: left to itself the
+ * command names no commit, and `git log -- <entry>` traces the entry back to
+ * its diffs. `--commit` is for the commits that moved the subject without
+ * carrying the entry.
  */
 class MakeChangeLog extends Command
 {
@@ -27,7 +26,7 @@ class MakeChangeLog extends Command
         {title : What broke, or what got better, in one sentence}
         {--type=fix : fix or improvement}
         {--tag=* : The subjects this entry is filed under, lowercase and hyphenated}
-        {--commit=* : The commits this entry describes (defaults to HEAD)}
+        {--commit=* : Commits of this subject that do not carry the entry (none by default)}
         {--date= : The day it is published (defaults to today)}
         {--force : Overwrite an entry already carrying that name}';
 
@@ -145,28 +144,18 @@ class MakeChangeLog extends Command
     /**
      * The commits the entry describes.
      *
-     * HEAD when none is named, because the workflow is: commit the fix, then
-     * write the entry, then commit the entry on its own. A repository git
-     * cannot read — a deployed checkout, a fresh export — yields nothing
-     * rather than an error: an entry without a hash is still an entry.
+     * Only those named. HEAD is never read: the entry is committed with the
+     * work, so HEAD is the commit before it — an unrelated one.
      *
      * @return list<string>
      */
     private function commits(): array
     {
-        /** @var list<string> $named */
-        $named = array_values(array_filter(array_map(
+        /** @var list<string> */
+        return array_values(array_filter(array_map(
             static fn (mixed $commit): string => trim((string) $commit),
             (array) $this->option('commit'),
         )));
-
-        if ($named !== []) {
-            return $named;
-        }
-
-        $head = Process::path(base_path())->run('git rev-parse --short HEAD');
-
-        return $head->successful() ? [trim($head->output())] : [];
     }
 
     /**

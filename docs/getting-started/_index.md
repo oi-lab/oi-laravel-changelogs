@@ -22,7 +22,7 @@ be these files anyway.
 - A reader: two routes, one Inertia page, the list on the left and the entry on
   the right.
 - `change-log:make`, which opens an entry with its frontmatter already filled
-  in — HEAD included.
+  in, ready to be committed with the work.
 - `change-log:check`, which holds every entry to the format and belongs in your
   test suite.
 - React stubs you install and then own: no design system of ours, only plain
